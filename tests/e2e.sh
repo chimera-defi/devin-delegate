@@ -20,4 +20,6 @@ FAKE=untrusted "$S" --task x 2>/dev/null; ok untrusted-rc $? 126
 "$S" --stats 2>/dev/null; ok removed-flag-rc $? 2
 timeout 5 "$S" --task </dev/null 2>/dev/null; rc=$?; [[ $rc -eq 2 ]]; ok missing-task-value-rc $rc 2
 timeout 5 "$S" --workspace </dev/null 2>/dev/null; rc=$?; [[ $rc -eq 2 ]]; ok missing-workspace-value-rc $rc 2
+out=$(FAKE=ok "$S" --task hi --workspace="$T"); ok workspace-equals-rc $? 0
+[[ "$out" == *"cwd: $T"* ]]; ok workspace-equals-cwd $? 0
 exit $fail
