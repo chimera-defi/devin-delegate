@@ -19,6 +19,7 @@ while (($#)); do
     *) task="$1"; shift ;;
   esac
 done
+[[ -n "$ws" ]] || { echo "devin-delegate: --workspace requires a non-empty value" >&2; exit 2; }
 [[ -n "$task" ]] || { echo "devin-delegate: --task required" >&2; exit 2; }
 cd "$ws" || exit 2
 err=$(mktemp); trap 'rm -f "$err"' EXIT
