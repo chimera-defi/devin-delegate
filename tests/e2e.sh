@@ -18,6 +18,9 @@ out=$(FAKE=ok "$S" --task "hi there" --workspace "$T"); ok success-rc $? 0
 mkdir -p "$T/wt" "$T/dash/-"; printf 'gitdir: /x\n' >"$T/wt/.git"
 out=$(FAKE=ok "$S" --task hi --workspace "$T/wt"); ok worktree-trust-skip $? 0
 [[ "$out" == *"--respect-workspace-trust false"* ]]; ok worktree-trust-argv $? 0
+mkdir -p "$T/home/.sessions/wt"; printf 'gitdir: /x\n' >"$T/home/.sessions/wt/.git"
+out=$(HOME="$T/home" FAKE=ok "$S" --task hi --workspace "$T/home/.sessions/wt"); ok sessions-trust-skip $? 0
+[[ "$out" == *"--respect-workspace-trust false"* ]]; ok sessions-trust-argv $? 0
 out=$(cd "$T/dash" && FAKE=ok "$S" --task hi --workspace -); ok dash-workspace-rc $? 0
 [[ "$out" == *"cwd: $T/dash/-"* ]]; ok dash-workspace-cwd $? 0
 FAKE=slow DEVIN_DELEGATE_TIMEOUT=1 "$S" --task x 2>/dev/null; ok timeout-rc $? 124

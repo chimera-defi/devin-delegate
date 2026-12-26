@@ -26,10 +26,9 @@ cd -- "$ws" || exit 2
 trust_args=()
 ws_real=$(pwd -P)
 home_real=$(cd "$HOME" 2>/dev/null && pwd -P) || home_real="$HOME"
-case "$ws_real/" in
-  "$home_real/.sessions/"*) ;;
-  *) [[ -f .git ]] && trust_args=(--respect-workspace-trust false) ;;
-esac
+if [[ "$ws_real/" == "$home_real/.sessions/"* || -f .git ]]; then
+  trust_args=(--respect-workspace-trust false)
+fi
 err=$(mktemp); trap 'rm -f "$err"' EXIT
 timeout "${DEVIN_DELEGATE_TIMEOUT:-600}" devin ${trust_args[@]+"${trust_args[@]}"} --permission-mode auto -p -- "$task" </dev/null 2>"$err"
 rc=$?
