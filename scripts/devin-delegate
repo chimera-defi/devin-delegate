@@ -26,7 +26,24 @@ cd -- "$ws" || exit 2
 trust_args=()
 ws_real=$(pwd -P)
 home_real=$(cd "${HOME:-}" 2>/dev/null && pwd -P) || home_real="${HOME:-}"
-if [[ "$ws_real/" == "$home_real/.sessions/"* || -f .git ]]; then
+is_worktree() {
+  [[ -f .git && ! -L .git ]] || return 1
+  local line gd back
+  IFS= read -r -n 4097 line < .git || true
+  [[ "$line" == "gitdir: "* && ${#line} -le 4096 ]] || return 1
+  gd=${line#gitdir: }
+  [[ -n "$gd" ]] || return 1
+  [[ "$gd" == /* ]] || gd="$ws_real/$gd"
+  [[ -d "$gd" ]] || return 1
+  gd=$(cd -- "$gd" 2>/dev/null && pwd -P) || return 1
+  [[ "$gd/" != "$ws_real/"* ]] || return 1
+  [[ -f "$gd/gitdir" && -f "$gd/commondir" ]] || return 1
+  IFS= read -r -n 4097 back < "$gd/gitdir" || true
+  [[ "$back" == /* ]] || back="$gd/$back"
+  back=$(cd -- "$(dirname -- "$back")" 2>/dev/null && printf '%s/%s' "$(pwd -P)" "$(basename -- "$back")") || return 1
+  [[ "$back" == "$ws_real/.git" ]]
+}
+if [[ "$ws_real/" == "$home_real/.sessions/"* ]] || is_worktree; then
   trust_args=(--respect-workspace-trust false)
 fi
 err=$(mktemp); trap 'rm -f "$err"' EXIT
