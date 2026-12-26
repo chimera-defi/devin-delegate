@@ -21,9 +21,17 @@ while (($#)); do
 done
 [[ -n "$ws" ]] || { echo "devin-delegate: --workspace requires a non-empty value" >&2; exit 2; }
 [[ -n "$task" ]] || { echo "devin-delegate: --task required" >&2; exit 2; }
-cd "$ws" || exit 2
+[[ "$ws" == -* ]] && ws="./$ws"
+cd -- "$ws" || exit 2
+trust_args=()
+ws_real=$(pwd -P)
+home_real=$(cd "$HOME" 2>/dev/null && pwd -P) || home_real="$HOME"
+case "$ws_real/" in
+  "$home_real/.sessions/"*) ;;
+  *) [[ -f .git ]] && trust_args=(--respect-workspace-trust false) ;;
+esac
 err=$(mktemp); trap 'rm -f "$err"' EXIT
-timeout "${DEVIN_DELEGATE_TIMEOUT:-600}" devin --respect-workspace-trust false --permission-mode auto -p -- "$task" </dev/null 2>"$err"
+timeout "${DEVIN_DELEGATE_TIMEOUT:-600}" devin ${trust_args[@]+"${trust_args[@]}"} --permission-mode auto -p -- "$task" </dev/null 2>"$err"
 rc=$?
 cat "$err" >&2
 if ((rc == 124)); then echo "devin-delegate: timed out after ${DEVIN_DELEGATE_TIMEOUT:-600}s (not a success)" >&2

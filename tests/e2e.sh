@@ -14,6 +14,12 @@ F
 chmod +x "$T/devin"; export PATH="$T:$PATH"; S="$D/scripts/devin-delegate"
 out=$(FAKE=ok "$S" --task "hi there" --workspace "$T"); ok success-rc $? 0
 [[ "$out" == *"-p -- hi there"* && "$out" == *"cwd: $T"* ]]; ok argv-and-cwd $? 0
+[[ "$out" != *"--respect-workspace-trust"* ]]; ok trusted-workspace-keeps-trust $? 0
+mkdir -p "$T/wt" "$T/dash/-"; printf 'gitdir: /x\n' >"$T/wt/.git"
+out=$(FAKE=ok "$S" --task hi --workspace "$T/wt"); ok worktree-trust-skip $? 0
+[[ "$out" == *"--respect-workspace-trust false"* ]]; ok worktree-trust-argv $? 0
+out=$(cd "$T/dash" && FAKE=ok "$S" --task hi --workspace -); ok dash-workspace-rc $? 0
+[[ "$out" == *"cwd: $T/dash/-"* ]]; ok dash-workspace-cwd $? 0
 FAKE=slow DEVIN_DELEGATE_TIMEOUT=1 "$S" --task x 2>/dev/null; ok timeout-rc $? 124
 FAKE=untrusted "$S" --task x 2>/dev/null; ok untrusted-rc $? 126
 "$S" --check >/dev/null; ok check-rc $? 0
