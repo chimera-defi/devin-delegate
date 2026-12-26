@@ -58,7 +58,7 @@ rc=$?
 cat "$err" >&2
 if ((rc == 124)); then echo "devin-delegate: timed out after ${tmo}s (not a success)" >&2
 elif ((rc != 0)); then
-  pat='Refusing to run in an untrusted workspace|not logged in|please log ?in'
+  pat='Refusing to run in an untrusted workspace|not logged in|please log ?in|login canceled|please authenticate'
   if grep -qiE "$pat" <<<"$task"; then
     probe=""
     ph=""; [[ -n "$task" ]] && ph=${task//?/ }
