@@ -28,7 +28,7 @@ ws_real=$(pwd -P)
 home_real=$(cd "${HOME:-}" 2>/dev/null && pwd -P) || home_real="${HOME:-}"
 is_worktree() {
   [[ -f .git && ! -L .git ]] || return 1
-  local line gd back
+  local line="" gd="" back=""
   IFS= read -r -n 4097 line < .git || true
   [[ "$line" == "gitdir: "* && ${#line} -le 4096 ]] || return 1
   gd=${line#gitdir: }

@@ -21,6 +21,7 @@ out=$(FAKE=ok "$S" --task hi --workspace "$T/wt"); ok worktree-trust-skip $? 0
 mkdir -p "$T/fake"; printf 'gitdir: /x\n' >"$T/fake/.git"
 out=$(FAKE=ok "$S" --task hi --workspace "$T/fake"); rc=$?
 [[ $rc -eq 0 && "$out" == *"args: --permission-mode auto -p -- hi"* ]]; ok fake-gitfile-keeps-trust $? 0
+if [[ $EUID -ne 0 ]]; then mkdir -p "$T/unreadable"; printf 'gitdir: /x\n' >"$T/unreadable/.git"; chmod 000 "$T/unreadable/.git"; out=$(FAKE=ok "$S" --task hi --workspace "$T/unreadable" 2>/dev/null); rc=$?; [[ $rc -eq 0 && "$out" == *"args: --permission-mode auto -p -- hi"* ]]; ok unreadable-gitfile-keeps-trust $? 0; chmod 644 "$T/unreadable/.git"; fi
 mkdir -p "$T/home/.sessions/wt"; printf 'gitdir: /x\n' >"$T/home/.sessions/wt/.git"
 out=$(HOME="$T/home" FAKE=ok "$S" --task hi --workspace "$T/home/.sessions/wt"); ok sessions-trust-skip $? 0
 [[ "$out" == *"--respect-workspace-trust false"* ]]; ok sessions-trust-argv $? 0
