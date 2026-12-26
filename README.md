@@ -1,5 +1,7 @@
 # devin-delegate
 
+> **Retired 2026-12-16.** We no longer use or maintain this; it stays here for reference.
+
 `scripts/devin-delegate` wraps `devin -p` and accepts `--task`, `--workspace` and `--check`. Set `DEVIN_DELEGATE_TIMEOUT` to change the default 600-second timeout.
 
 From the checkout root, test with a fake Devin CLI and install the wrapper.
