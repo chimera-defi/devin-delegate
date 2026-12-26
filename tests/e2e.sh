@@ -15,9 +15,12 @@ chmod +x "$T/devin"; export PATH="$T:$PATH"; S="$D/scripts/devin-delegate"
 out=$(FAKE=ok "$S" --task "hi there" --workspace "$T"); ok success-rc $? 0
 [[ "$out" == *"-p -- hi there"* && "$out" == *"cwd: $T"* ]]; ok argv-and-cwd $? 0
 [[ "$out" != *"--respect-workspace-trust"* ]]; ok trusted-workspace-keeps-trust $? 0
-mkdir -p "$T/wt" "$T/dash/-"; printf 'gitdir: /x\n' >"$T/wt/.git"
+mkdir -p "$T/wt" "$T/dash/-" "$T/gd"; printf 'gitdir: %s\n' "$T/gd" >"$T/wt/.git"; printf '%s\n' "$T/wt/.git" >"$T/gd/gitdir"; printf '../..\n' >"$T/gd/commondir"
 out=$(FAKE=ok "$S" --task hi --workspace "$T/wt"); ok worktree-trust-skip $? 0
 [[ "$out" == *"--respect-workspace-trust false"* ]]; ok worktree-trust-argv $? 0
+mkdir -p "$T/fake"; printf 'gitdir: /x\n' >"$T/fake/.git"
+out=$(FAKE=ok "$S" --task hi --workspace "$T/fake"); rc=$?
+[[ $rc -eq 0 && "$out" == *"args: --permission-mode auto -p -- hi"* ]]; ok fake-gitfile-keeps-trust $? 0
 mkdir -p "$T/home/.sessions/wt"; printf 'gitdir: /x\n' >"$T/home/.sessions/wt/.git"
 out=$(HOME="$T/home" FAKE=ok "$S" --task hi --workspace "$T/home/.sessions/wt"); ok sessions-trust-skip $? 0
 [[ "$out" == *"--respect-workspace-trust false"* ]]; ok sessions-trust-argv $? 0
