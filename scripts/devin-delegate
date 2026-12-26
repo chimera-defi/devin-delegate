@@ -7,7 +7,7 @@ task="" ws="$PWD"
 while (($#)); do
   case "$1" in
     --check) command -v devin >/dev/null || { echo "devin-delegate: devin not found" >&2; exit 1; }
-             devin auth status 2>&1 | head -1; exit "${PIPESTATUS[0]}" ;;
+             chk=$(mktemp); devin auth status >"$chk" 2>&1; rc=$?; head -1 "$chk"; rm -f "$chk"; exit "$rc" ;;
     --task) (($# >= 2)) || { echo "devin-delegate: --task requires a value" >&2; exit 2; }
             task="$2"; shift 2 ;;
     --task=*) task="${1#*=}"; shift ;;
