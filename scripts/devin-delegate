@@ -25,7 +25,7 @@ done
 cd -- "$ws" || exit 2
 trust_args=()
 ws_real=$(pwd -P)
-home_real=$(cd "$HOME" 2>/dev/null && pwd -P) || home_real="$HOME"
+home_real=$(cd "${HOME:-}" 2>/dev/null && pwd -P) || home_real="${HOME:-}"
 if [[ "$ws_real/" == "$home_real/.sessions/"* || -f .git ]]; then
   trust_args=(--respect-workspace-trust false)
 fi
