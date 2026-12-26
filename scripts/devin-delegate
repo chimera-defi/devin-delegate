@@ -52,12 +52,8 @@ err=$(mktemp); trap 'rm -f "$err"' EXIT
 timeout "$tmo" devin ${trust_args[@]+"${trust_args[@]}"} --permission-mode auto -p -- "$task" </dev/null 2>"$err"
 rc=$?
 cat "$err" >&2
-probe=""
-if [[ -n "$task" ]]; then
-  while IFS= read -r line || [[ -n "$line" ]]; do probe+="${line//"$task"/$'\x01'}"$'\n'; done < "$err"
-else probe=$(cat "$err"); fi
 if ((rc == 124)); then echo "devin-delegate: timed out after ${tmo}s (not a success)" >&2
-elif ((rc != 0)) && grep -qiE 'Refusing to run in an untrusted workspace|not logged in|please log ?in' <<<"$probe"; then
+elif ((rc != 0)) && grep -qiE 'Refusing to run in an untrusted workspace|not logged in|please log ?in' "$err"; then
   echo "devin-delegate: untrusted workspace or auth failure; trust the dir in Devin or run 'devin auth login'; no retry" >&2; rc=126
 fi
 exit "$rc"
