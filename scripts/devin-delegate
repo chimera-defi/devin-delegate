@@ -48,6 +48,7 @@ if [[ "$ws_real/" == "$home_real/.sessions/"* ]] || is_worktree; then
 fi
 tmo="${DEVIN_DELEGATE_TIMEOUT:-600}"; [[ -n "$tmo" ]] || tmo=600
 [[ "$tmo" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "devin-delegate: DEVIN_DELEGATE_TIMEOUT must be seconds, got '$tmo'" >&2; exit 2; }
+[[ "$tmo" =~ ^0+([.]0+)?$ ]] && { echo "devin-delegate: DEVIN_DELEGATE_TIMEOUT must be greater than 0, got '$tmo'" >&2; exit 2; }
 err=$(mktemp); trap 'rm -f "$err"' EXIT
 timeout "$tmo" devin ${trust_args[@]+"${trust_args[@]}"} --permission-mode auto -p -- "$task" </dev/null 2>"$err"
 rc=$?

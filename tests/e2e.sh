@@ -28,6 +28,7 @@ out=$(HOME="$T/home" FAKE=ok "$S" --task hi --workspace "$T/home/.sessions/wt");
 out=$(cd "$T/dash" && FAKE=ok "$S" --task hi --workspace -); ok dash-workspace-rc $? 0
 [[ "$out" == *"cwd: $T/dash/-"* ]]; ok dash-workspace-cwd $? 0
 FAKE=slow DEVIN_DELEGATE_TIMEOUT=1 "$S" --task x 2>/dev/null; ok timeout-rc $? 124
+FAKE=ok DEVIN_DELEGATE_TIMEOUT=0 "$S" --task x >/dev/null 2>&1; ok zero-timeout-rc $? 2
 FAKE=untrusted "$S" --task x 2>/dev/null; ok untrusted-rc $? 126
 "$S" --check >/dev/null; ok check-rc $? 0
 "$S" --stats 2>/dev/null; ok removed-flag-rc $? 2
