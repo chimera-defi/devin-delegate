@@ -7,7 +7,10 @@ task="" ws="$PWD"
 while (($#)); do
   case "$1" in
     --check) command -v devin >/dev/null || { echo "devin-delegate: devin not found" >&2; exit 1; }
-             chk=$(mktemp); devin auth status >"$chk" 2>&1 </dev/null; rc=$?; head -1 "$chk"; rm -f "$chk"; exit "$rc" ;;
+             command -v timeout >/dev/null || { echo "devin-delegate: GNU timeout required for --check" >&2; exit 1; }
+             ck_tmo="${DEVIN_DELEGATE_TIMEOUT:-600}"; [[ -n "$ck_tmo" ]] || ck_tmo=600
+             [[ "$ck_tmo" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "devin-delegate: DEVIN_DELEGATE_TIMEOUT must be seconds, got '$ck_tmo'" >&2; exit 2; }
+             chk=$(mktemp); timeout "$ck_tmo" devin auth status >"$chk" 2>&1 </dev/null; rc=$?; head -1 "$chk"; rm -f "$chk"; exit "$rc" ;;
     --task) (($# >= 2)) || { echo "devin-delegate: --task requires a value" >&2; exit 2; }
             task="$2"; shift 2 ;;
     --task=*) task="${1#*=}"; shift ;;
@@ -54,7 +57,15 @@ timeout "$tmo" devin ${trust_args[@]+"${trust_args[@]}"} --permission-mode auto 
 rc=$?
 cat "$err" >&2
 if ((rc == 124)); then echo "devin-delegate: timed out after ${tmo}s (not a success)" >&2
-elif ((rc != 0)) && grep -qiE 'Refusing to run in an untrusted workspace|not logged in|please log ?in' "$err"; then
+elif ((rc != 0)); then
+  pat='Refusing to run in an untrusted workspace|not logged in|please log ?in|login canceled|please authenticate'
+  if grep -qiE "$pat" <<<"$task"; then
+    probe=""
+    ph=""; [[ -n "$task" ]] && ph=${task//?/ }
+    while IFS= read -r pline || [[ -n "$pline" ]]; do [[ -n "$task" ]] && pline="${pline//"$task"/$ph}"; probe+="$pline"$'\n'; done < "$err"
+  else probe=$(cat "$err"); fi
+  if grep -qiE "$pat" <<<"$probe"; then
   echo "devin-delegate: untrusted workspace or auth failure; trust the dir in Devin or run 'devin auth login'; no retry" >&2; rc=126
+  fi
 fi
 exit "$rc"
